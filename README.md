@@ -25,7 +25,7 @@ Requires Python 3.12+. No Kaggle account is needed: the data ships with the repo
 ## Usage
 ```bash
 make analysis       # verify data checksum → 10 SQL queries → outputs/sql/*.csv, charts, outputs/findings.md
-make test           # 14 tests: hand-computed fixture + reproducibility on the real data
+make test           # 15 tests: hand-computed fixture, reproducibility on the real data, README provenance
 make app            # Streamlit dashboard over the same SQL results
 ```
 
