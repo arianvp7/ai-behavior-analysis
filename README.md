@@ -1,54 +1,82 @@
+# Roles, Tools and Work Activities in the 2018 Kaggle ML & DS Survey
 
-# AI Usage & Behavioral Patterns Analysis (23K+ Real Survey Responses)
+[![CI](https://github.com/arianvp7/ai-behavior-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/arianvp7/ai-behavior-analysis/actions/workflows/ci.yml)
 
-Analyzed 23,000+ real responses from the Kaggle Data Science Survey to uncover how experience level, roles, and tools shape AI usage and decision-making.
+A reproducible descriptive analysis of **23,859 responses** to Kaggle's 2018 Machine Learning & Data Science Survey. It asks who answered (job titles, coding experience), which tools they used, and what their work actually involves, and how those answers differ by role.
 
-Understanding how AI and data-science workflows shape behavior, tools, and career paths.
+The pipeline is Python + **DuckDB SQL**. A clean clone reproduces every number in this README with one command, and tests check the results against independent pandas calculations.
 
-## Overview
-This project analyzes the **2018 Kaggle Machine Learning & Data Science Survey** using real public survey data. It focuses on respondent roles, coding experience, tool usage, and common work activities, then turns those findings into clean charts and a simple dashboard.
+## Problem
+Survey questions about tools and activities are "select all that apply". Counted naively, they mix up *selections* and *people*, and they hide who actually answered. This project reshapes the survey into tidy SQL tables, states the denominator for every percentage, and compares roles directly. That covers which roles are early-career, which IDEs each role relies on, and whether a job title matches how people describe themselves.
 
-## Files
-- `analysis.py` — main Python script that generates charts and a summary report
-- `app.py` — Streamlit dashboard
-- `kaggle_survey_2018_multiple_choice_responses.csv` — included Kaggle dataset
-- `outputs/` — generated charts and summary report
-- `requirements.txt` — packages needed to run the project
+## Data
+- **Source:** Kaggle, *2018 Kaggle Machine Learning & Data Science Survey*, https://www.kaggle.com/datasets/kaggle/kaggle-survey-2018
+- **License:** CC BY-SA 4.0 (per Kaggle's dataset API). It's redistributed unmodified (gzip only) in [`data/`](data/README.md), with a SHA-256 checksum.
+- **Shape:** 23,859 respondents × 395 columns. Row 2 of the file holds the question text and is not a respondent.
 
-## Sample Output Files
-After running `analysis.py`, the project creates:
-- `outputs/01_top_roles.png`
-- `outputs/02_coding_experience.png`
-- `outputs/03_ide_usage.png`
-- `outputs/04_work_activities.png`
-- `outputs/summary_report.txt`
-- 
-## Data Source
-
-Kaggle: 2018 Data Science & Machine Learning Survey  
-https://www.kaggle.com/datasets/kaggle/kaggle-survey-2018
-
-## How to Run in PyCharm
-Open the folder in PyCharm, then run these commands in the terminal:
-
+## Installation
 ```bash
-python3 -m pip install -r requirements.txt
-python3 analysis.py
-python3 -m streamlit run app.py
+git clone https://github.com/arianvp7/ai-behavior-analysis.git
+cd ai-behavior-analysis
+make setup          # python3 -m venv .venv && pip install -r requirements-dev.txt
+```
+Requires Python 3.12+. No Kaggle account is needed: the data ships with the repository.
+
+## Usage
+```bash
+make analysis       # verify data checksum → 10 SQL queries → outputs/sql/*.csv, charts, outputs/findings.md
+make test           # 14 tests: hand-computed fixture + reproducibility on the real data
+make app            # Streamlit dashboard over the same SQL results
 ```
 
-## Resume-Ready Description
-Built a Python project using real Kaggle survey data to analyze data-science roles, coding experience, tool usage, and work-activity patterns, then presented insights through visualizations and a dashboard.
+## Architecture
+```
+data/*.csv.gz ──► aiba/data.py ──► DuckDB tables ──► sql/*.sql ──► outputs/sql/*.csv ──► aiba/report.py ──► charts + findings.md
+                  (load, drop      respondents        10 queries                         (numbers generated
+                   question row,   ide_usage (Q13)                                         from query results)
+                   reshape          activities (Q11)
+                   multi-select)    experience_order
+```
+| Path | Purpose |
+|---|---|
+| `aiba/data.py` | Loads the survey, separates the question-text row, turns multi-select columns into long `(respondent_id, option)` tables, and labels options from the question text |
+| `aiba/sql.py` | Builds the in-memory DuckDB database and runs every query in `sql/` |
+| `sql/*.sql` | 10 documented queries (roles, experience, IDEs, activities, IDEs by role, early-career share by role, title vs self-identity, language by role, employer ML adoption, countries) |
+| `aiba/report.py` | Writes CSV results, charts and `findings.md` |
+| `analysis.py` / `app.py` | CLI pipeline and Streamlit dashboard |
+| `tests/` | `test_pipeline.py` (5-respondent fixture, expected values computed by hand) and `test_reproducibility.py` (checksum, row count, headline numbers vs. independent pandas) |
 
-## Why This Project Is Strong
-- Uses **real public data**
-- Shows Python, pandas, matplotlib, and Streamlit
-- Gives you a clean portfolio piece for internships
-- Lets you discuss real insights instead of fake sample outputs
+## Methodology
+- **Denominators:** single-choice percentages use respondents who answered that question. Multi-select percentages (Q11, Q13) use respondents who picked at least one option, for example 18,642 for Q13.
+- **Multi-select options** are labeled from the question-text row, so an option is named correctly even if few people chose it. Free-text "Other" columns are excluded.
+- **Role comparisons** only include roles with at least 300 answers to the question being compared.
+- Coding experience is ordered by duration, not by count.
 
-- ## Sample Visualizations
+## Findings
+Generated by `make analysis` (see `outputs/findings.md` and `outputs/sql/`). All percentages are of respondents who answered the question.
 
-![Top Roles](outputs/01_top_roles.png)
-![Coding Experience](outputs/02_coding_experience.png)
-![IDE Usage](outputs/03_ide_usage.png)
-![Work Activities](outputs/04_work_activities.png)
+| Finding | Value | Query |
+|---|---|---|
+| Most common title | Student, 5,253 respondents (22.9%) | `01_role_distribution` |
+| Written code to analyze data for under 2 years | 53.4% | `02_coding_experience` |
+| Most-used IDE at work/school in the last 5 years | Jupyter/IPython, 75.2% of Q13 answerers | `03_ide_usage` |
+| Most common important activity | "Analyze and understand data to influence product or business decisions", 48.8% | `04_work_activities` |
+| #2 IDE for Data Analysts and Data Scientists | RStudio: 63.2% of Data Analysts, 58.3% of Data Scientists | `05_ide_share_by_role` |
+| Highest early-career share among roles | Student 77.2%, Software Engineer 62.2%, Data Analyst 54.0% under 2 years | `06_early_career_share_by_role` |
+| Title vs self-identity | 88.5% of Data Scientists consider themselves data scientists, vs 50.3% of Data Analysts | `07_title_vs_self_identity` |
+| Most-used language | Python for all five largest roles (Data Scientists 67.3%) | `08_primary_language_by_role` |
+| Employer ML adoption | 22.7% "exploring ML", 21.3% "do not use ML" | `09_employer_ml_adoption` |
+
+## Limitations
+- **Descriptive only.** These are survey counts, not causal or predictive claims, and not a representative sample of all practitioners. Respondents are Kaggle users who chose to answer.
+- **2018 snapshot.** Tool usage has changed since then.
+- Q13 asks about IDEs used *in the last 5 years*, not current or primary use.
+- Some questions were only shown to some respondents. Denominators differ by question and are stated.
+
+## Future improvements
+- Compare with later Kaggle survey years (2019–2022) to show trends.
+- Add confidence intervals for role-level shares.
+- Publish the dashboard (e.g., Streamlit Community Cloud).
+
+## License
+Code: MIT ([LICENSE](LICENSE)). Data and derived tables: CC BY-SA 4.0, © Kaggle ([data/README.md](data/README.md)).

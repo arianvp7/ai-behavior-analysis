@@ -1,0 +1,7 @@
+employer_ml_adoption,respondents,pct_of_answered
+We are exploring ML methods (and may one day put a model into production),4688,22.7
+No (we do not use ML methods),4411,21.3
+"We recently started using ML methods (i.e., models in production for less than 2 years)",3790,18.3
+I do not know,2893,14.0
+"We have well established ML methods (i.e., models in production for more than 2 years)",2782,13.5
+We use ML methods for generating insights (but do not put working models into production),2105,10.2
