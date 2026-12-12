@@ -1,0 +1,16 @@
+role,ide,respondents,pct_of_role_answerers,rank_in_role
+Data Analyst,Jupyter/IPython,1084,68.3,1
+Data Analyst,RStudio,1002,63.2,2
+Data Analyst,Notepad++,695,43.8,3
+Data Scientist,Jupyter/IPython,3191,87.9,1
+Data Scientist,RStudio,2119,58.3,2
+Data Scientist,PyCharm,1656,45.6,3
+Other,Jupyter/IPython,756,69.9,1
+Other,RStudio,497,45.9,2
+Other,Notepad++,448,41.4,3
+Software Engineer,Jupyter/IPython,1806,69.8,1
+Software Engineer,Notepad++,1273,49.2,2
+Software Engineer,Visual Studio Code,1177,45.5,3
+Student,Jupyter/IPython,2770,74.3,1
+Student,MATLAB,1630,43.7,2
+Student,PyCharm,1579,42.3,3

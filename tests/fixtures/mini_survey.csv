@@ -1,0 +1,7 @@
+Q1,Q2,Q3,Q4,Q6,Q7,Q10,Q11_Part_1,Q11_Part_2,Q13_Part_1,Q13_Part_2,Q13_Part_3,Q13_OTHER_TEXT,Q17,Q24,Q26
+What is your gender?,What is your age?,Country?,Education?,Select the title most similar to your current role - Selected Choice,Industry?,Employer ML?,Select any activities - Selected Choice - Analyze and understand data,Select any activities - Selected Choice - Build prototypes,Which IDEs - Selected Choice - Jupyter/IPython,Which IDEs - Selected Choice - RStudio,Which IDEs - Selected Choice - Vim,Which IDEs - Other - Text,Language?,How long have you been writing code to analyze data?,Do you consider yourself to be a data scientist?
+Female,22-24,India,Bachelor’s degree,Student,,,,,Jupyter/IPython,,,-1,Python,< 1 year,Maybe
+Male,25-29,United States of America,Master’s degree,Data Scientist,Computers/Technology,Yes,Analyze and understand data,Build prototypes,Jupyter/IPython,RStudio,,-1,Python,3-5 years,Definitely yes
+Male,30-34,United States of America,Master’s degree,Data Scientist,Finance,Yes,Analyze and understand data,,Jupyter/IPython,,Vim,-1,R,5-10 years,Probably yes
+Female,25-29,India,Bachelor’s degree,Data Analyst,Finance,No,Analyze and understand data,,,RStudio,,-1,R,1-2 years,Probably not
+Male,18-21,Germany,Bachelor’s degree,Student,,,,,,,,-1,Python,1-2 years,

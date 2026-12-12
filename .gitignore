@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# raw uncompressed data (the compressed, checksummed copy in data/ is tracked)
+data/*.csv

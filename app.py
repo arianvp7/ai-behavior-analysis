@@ -1,69 +1,41 @@
+"""Streamlit dashboard over the same SQL results the analysis produces.
 
+    streamlit run app.py
+"""
 from __future__ import annotations
 
-from pathlib import Path
-import pandas as pd
 import streamlit as st
 
-
-BASE_DIR = Path(__file__).resolve().parent
-DATA_FILE = BASE_DIR / "kaggle_survey_2018_multiple_choice_responses.csv"
-OUTPUT_DIR = BASE_DIR / "outputs"
+from aiba import data, sql
 
 
 @st.cache_data
-def load_data() -> pd.DataFrame:
-    raw = pd.read_csv(DATA_FILE, low_memory=False)
-    return raw.iloc[1:].copy()
+def load_results():
+    responses, questions = data.load_survey()
+    con = sql.connect(responses, questions)
+    return len(responses), sql.run_all(con)
 
 
-st.set_page_config(page_title="Kaggle AI Behavior Analysis", layout="wide")
-st.title("AI Behavior & Decision-Making Analysis")
-st.caption("Built from the 2018 Kaggle Machine Learning & Data Science Survey")
+st.set_page_config(page_title="Kaggle 2018 Survey — Roles, Tools & Activities", layout="wide")
+st.title("Roles, tools and activities in the 2018 Kaggle ML & DS Survey")
+st.caption("Data: Kaggle, CC BY-SA 4.0. Percentages use the respondents who answered each question.")
 
-if not DATA_FILE.exists():
-    st.error("Dataset file is missing from the project folder.")
-    st.stop()
+n, r = load_results()
+roles = r["01_role_distribution"]
+c1, c2, c3 = st.columns(3)
+c1.metric("Respondents", f"{n:,}")
+c2.metric("Most common title", roles.iloc[0]["role"])
+c3.metric("Most-used IDE (last 5 yrs)", r["03_ide_usage"].iloc[0]["ide"])
 
-df = load_data()
-
-col1, col2, col3 = st.columns(3)
-col1.metric("Respondents", len(df))
-col2.metric("Most Common Role", df["Q6"].value_counts().idxmax())
-col3.metric("Top Coding Experience", df["Q24"].value_counts().idxmax())
-
-st.subheader("Quick Findings")
-st.markdown(
-    """
-- Real survey data from Kaggle makes this project much stronger than a fake sample dataset.
-- The project focuses on roles, coding experience, tools, and work activities.
-- This is a strong portfolio piece for internships involving AI, data, product, or user behavior.
-"""
-)
-
-st.subheader("Role Distribution")
-st.bar_chart(df["Q6"].value_counts().head(10))
-
-st.subheader("Coding Experience")
-st.bar_chart(df["Q24"].value_counts())
-
-ide_cols = [c for c in df.columns if c.startswith("Q13_Part_")]
-ide_counts = {}
-for col in ide_cols:
-    valid = df[col].dropna()
-    if len(valid) > 0:
-        ide_counts[str(valid.iloc[0])] = len(valid)
-st.subheader("Top IDEs / Notebooks")
-st.bar_chart(pd.Series(ide_counts).sort_values(ascending=False).head(10))
-
-activity_cols = [c for c in df.columns if c.startswith("Q11_Part_")]
-activity_counts = {}
-for col in activity_cols:
-    valid = df[col].dropna()
-    if len(valid) > 0:
-        activity_counts[str(valid.iloc[0])] = len(valid)
-st.subheader("Common Work Activities")
-st.bar_chart(pd.Series(activity_counts).sort_values(ascending=False).head(10))
-
-st.subheader("Raw Data Preview")
-st.dataframe(df[["Q1", "Q6", "Q24"]].head(20), use_container_width=True)
+st.subheader("Roles (Q6)")
+st.bar_chart(roles.set_index("role")["respondents"].head(10))
+st.subheader("Years writing code to analyze data (Q24)")
+st.bar_chart(r["02_coding_experience"].set_index("coding_experience")["respondents"], sort=False)
+st.subheader("IDEs used at work/school in the last 5 years (Q13, % of answerers)")
+st.bar_chart(r["03_ide_usage"].set_index("ide")["pct_of_answered"].head(10))
+st.subheader("Important activities (Q11, % of answerers)")
+st.bar_chart(r["04_work_activities"].set_index("activity")["pct_of_answered"])
+st.subheader("Do people with each title call themselves data scientists? (Q6 × Q26)")
+st.dataframe(r["07_title_vs_self_identity"], use_container_width=True, hide_index=True)
+st.subheader("Early-career share by role (Q6 × Q24)")
+st.dataframe(r["06_early_career_share_by_role"], use_container_width=True, hide_index=True)
